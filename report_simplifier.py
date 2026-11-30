@@ -24,6 +24,26 @@ SUPPORTED_LANGUAGES: dict[str, str] = {
     "Gujarati": "gu",
 }
 
+LANGUAGE_OPTIONS: dict[str, str] = {
+    "English": "English",
+    "हिन्दी (Hindi)": "Hindi",
+    "मराठी (Marathi)": "Marathi",
+    "తెలుగు (Telugu)": "Telugu",
+    "தமிழ் (Tamil)": "Tamil",
+    "ಕನ್ನಡ (Kannada)": "Kannada",
+    "বাংলা (Bengali)": "Bengali",
+    "ગુજરાતી (Gujarati)": "Gujarati",
+}
+
+
+def normalize_language(language: str) -> str:
+    """Resolve either a native-script display label or canonical name to a supported key."""
+    if language in LANGUAGE_OPTIONS:
+        return LANGUAGE_OPTIONS[language]
+    if language in SUPPORTED_LANGUAGES:
+        return language
+    return "English"
+
 GEMINI_MODEL = "gemini-3.8-flash"
 GEMINI_TIMEOUT_SECONDS = 20
 
@@ -623,8 +643,7 @@ def simplify_report(
     target_language: str = "English",
 ) -> tuple[str, str]:
     """Return (summary_markdown, mode_used) where mode_used is 'gemini' or 'offline_fallback'."""
-    if target_language not in SUPPORTED_LANGUAGES:
-        target_language = "English"
+    target_language = normalize_language(target_language)
 
     load_dotenv(override=True)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -653,7 +672,8 @@ def synthesize_audio(summary_text: str, language: str = "English") -> bytes | No
     if not summary_text or not summary_text.strip():
         return None
 
-    lang_code = SUPPORTED_LANGUAGES.get(language, "en")
+    canonical_lang = normalize_language(language)
+    lang_code = SUPPORTED_LANGUAGES.get(canonical_lang, "en")
     spoken_text = _strip_markdown_for_tts(summary_text)
     if not spoken_text:
         return None

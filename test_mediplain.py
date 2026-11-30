@@ -9,8 +9,10 @@ from unittest.mock import patch
 from app import UI_TRANSLATIONS
 from generate_samples import generate_all_samples
 from report_simplifier import (
+    LANGUAGE_OPTIONS,
     SUPPORTED_LANGUAGES,
     extract_pdf_text,
+    normalize_language,
     parse_lab_results,
     simplify_report,
     synthesize_audio,
@@ -27,11 +29,28 @@ EXPECTED_LANGUAGES = [
     "Gujarati",
 ]
 
+EXPECTED_DISPLAY_OPTIONS = [
+    "English",
+    "हिन्दी (Hindi)",
+    "मराठी (Marathi)",
+    "తెలుగు (Telugu)",
+    "தமிழ் (Tamil)",
+    "ಕನ್ನಡ (Kannada)",
+    "বাংলা (Bengali)",
+    "ગુજરાતી (Gujarati)",
+]
+
 
 def test_supported_languages_and_ui_translations() -> None:
     assert list(SUPPORTED_LANGUAGES.keys()) == EXPECTED_LANGUAGES
+    assert list(LANGUAGE_OPTIONS.keys()) == EXPECTED_DISPLAY_OPTIONS
     assert SUPPORTED_LANGUAGES["Kannada"] == "kn"
     assert SUPPORTED_LANGUAGES["Gujarati"] == "gu"
+
+    for display_label, canonical in zip(EXPECTED_DISPLAY_OPTIONS, EXPECTED_LANGUAGES):
+        assert normalize_language(display_label) == canonical
+        assert normalize_language(canonical) == canonical
+
     english_keys = set(UI_TRANSLATIONS["English"].keys())
     for lang in EXPECTED_LANGUAGES:
         assert lang in UI_TRANSLATIONS, f"Missing UI translations for {lang}"
@@ -106,8 +125,8 @@ def test_offline_simplify_all_8_languages() -> None:
     ]
 
     with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
-        for lang in EXPECTED_LANGUAGES:
-            summary, mode = simplify_report("", sample_labs, target_language=lang)
+        for display_lang in EXPECTED_DISPLAY_OPTIONS:
+            summary, mode = simplify_report("", sample_labs, target_language=display_lang)
             assert mode == "offline_fallback"
             assert "10.6" in summary
             assert "Hemoglobin" in summary
@@ -117,8 +136,8 @@ def test_offline_simplify_all_8_languages() -> None:
 def test_synthesize_audio_handles_empty_and_offline() -> None:
     assert synthesize_audio("", "English") is None
     with patch("report_simplifier.gTTS", side_effect=RuntimeError("offline")):
-        assert synthesize_audio("Hemoglobin is normal.", "Kannada") is None
-        assert synthesize_audio("Hemoglobin is normal.", "Gujarati") is None
+        assert synthesize_audio("Hemoglobin is normal.", "ಕನ್ನಡ (Kannada)") is None
+        assert synthesize_audio("Hemoglobin is normal.", "ગુજરાતી (Gujarati)") is None
 
 
 def test_streamlit_app_loads_and_switches_language() -> None:
@@ -129,10 +148,10 @@ def test_streamlit_app_loads_and_switches_language() -> None:
     assert not at.exception
     assert len(at.warning) >= 1
 
-    # Switch UI language to Kannada and click first sample report button
-    at.sidebar.selectbox[0].select("Kannada").run()
+    # Switch UI language using native-script display label and click first sample report button
+    at.sidebar.selectbox[0].select("हिन्दी (Hindi)").run()
     assert not at.exception
-    assert UI_TRANSLATIONS["Kannada"]["disclaimer"] in at.warning[0].value
+    assert UI_TRANSLATIONS["Hindi"]["disclaimer"] in at.warning[0].value
 
     sample_buttons = [b for b in at.sidebar.button if b.key == "btn_sample_cbc"]
     assert len(sample_buttons) == 1
