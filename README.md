@@ -9,7 +9,7 @@ Built for the **Code for Change** hackathon, **MediPlain** helps patients—incl
    - `parse_lab_results(text)` uses deterministic Python regex/table parsing to extract `test_name`, `measured_value`, `unit`, `ref_low`, `ref_high`, and `source_line`, and computes `status` (`Normal`, `High`, `Low`, or `Check with Doctor`) mathematically against the report's own printed reference range.
 2. **Strict Grounded Translation**:
    - `simplify_report(text, parsed_labs, target_language)` calls `gemini-3.8-flash` (with a 20s timeout) strictly to translate the verified lab results into everyday language and suggest 3–4 **Questions to Ask Your Doctor**—never diagnosing or prescribing.
-   - If `GEMINI_API_KEY` is not set or the API is unreachable, MediPlain automatically falls back to a built-in deterministic offline glossary covering common lab tests across all 6 supported languages (**English, Hindi, Marathi, Telugu, Tamil, Bengali**).
+   - If `GEMINI_API_KEY` is not set or the API is unreachable, MediPlain automatically falls back to a built-in deterministic offline glossary covering common lab tests across all 8 supported languages (**English, Hindi, Marathi, Telugu, Tamil, Kannada, Bengali, Gujarati**).
 3. **Hands-Free Accessibility**:
    - `synthesize_audio(summary_text, language)` generates spoken MP3 audio via `gTTS` for `st.audio` playback (and degrades gracefully when offline).
 

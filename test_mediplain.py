@@ -1,4 +1,4 @@
-"""Automated tests for MediPlain core logic, sample PDFs, and Streamlit UI."""
+"""Automated tests for MediPlain core logic, sample PDFs, 8-language UI, and Streamlit AppTest."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
+from app import UI_TRANSLATIONS
 from generate_samples import generate_all_samples
 from report_simplifier import (
     SUPPORTED_LANGUAGES,
@@ -14,6 +15,27 @@ from report_simplifier import (
     simplify_report,
     synthesize_audio,
 )
+
+EXPECTED_LANGUAGES = [
+    "English",
+    "Hindi",
+    "Marathi",
+    "Telugu",
+    "Tamil",
+    "Kannada",
+    "Bengali",
+    "Gujarati",
+]
+
+
+def test_supported_languages_and_ui_translations() -> None:
+    assert list(SUPPORTED_LANGUAGES.keys()) == EXPECTED_LANGUAGES
+    assert SUPPORTED_LANGUAGES["Kannada"] == "kn"
+    assert SUPPORTED_LANGUAGES["Gujarati"] == "gu"
+    english_keys = set(UI_TRANSLATIONS["English"].keys())
+    for lang in EXPECTED_LANGUAGES:
+        assert lang in UI_TRANSLATIONS, f"Missing UI translations for {lang}"
+        assert set(UI_TRANSLATIONS[lang].keys()) == english_keys
 
 
 def test_generate_samples_and_extract() -> None:
@@ -59,7 +81,7 @@ def test_parse_diabetes_thyroid_sample() -> None:
     assert by_name["TSH"]["ref_high"] == 4.0
 
 
-def test_offline_simplify_all_languages() -> None:
+def test_offline_simplify_all_8_languages() -> None:
     sample_labs = [
         {
             "test_name": "Hemoglobin",
@@ -84,7 +106,7 @@ def test_offline_simplify_all_languages() -> None:
     ]
 
     with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
-        for lang in SUPPORTED_LANGUAGES:
+        for lang in EXPECTED_LANGUAGES:
             summary, mode = simplify_report("", sample_labs, target_language=lang)
             assert mode == "offline_fallback"
             assert "10.6" in summary
@@ -95,10 +117,11 @@ def test_offline_simplify_all_languages() -> None:
 def test_synthesize_audio_handles_empty_and_offline() -> None:
     assert synthesize_audio("", "English") is None
     with patch("report_simplifier.gTTS", side_effect=RuntimeError("offline")):
-        assert synthesize_audio("Hemoglobin is normal.", "English") is None
+        assert synthesize_audio("Hemoglobin is normal.", "Kannada") is None
+        assert synthesize_audio("Hemoglobin is normal.", "Gujarati") is None
 
 
-def test_streamlit_app_loads_and_runs_sample() -> None:
+def test_streamlit_app_loads_and_switches_language() -> None:
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file("app.py", default_timeout=20)
@@ -106,8 +129,12 @@ def test_streamlit_app_loads_and_runs_sample() -> None:
     assert not at.exception
     assert len(at.warning) >= 1
 
-    # Click first sample report button in sidebar
-    sample_buttons = [b for b in at.sidebar.button if "CBC" in b.label]
+    # Switch UI language to Kannada and click first sample report button
+    at.sidebar.selectbox[0].select("Kannada").run()
+    assert not at.exception
+    assert UI_TRANSLATIONS["Kannada"]["disclaimer"] in at.warning[0].value
+
+    sample_buttons = [b for b in at.sidebar.button if b.key == "btn_sample_cbc"]
     assert len(sample_buttons) == 1
     with patch("report_simplifier.gTTS", side_effect=RuntimeError("offline")):
         sample_buttons[0].click().run()
@@ -116,10 +143,11 @@ def test_streamlit_app_loads_and_runs_sample() -> None:
 
 
 if __name__ == "__main__":
+    test_supported_languages_and_ui_translations()
     test_generate_samples_and_extract()
     test_parse_cbc_lipid_sample()
     test_parse_diabetes_thyroid_sample()
-    test_offline_simplify_all_languages()
+    test_offline_simplify_all_8_languages()
     test_synthesize_audio_handles_empty_and_offline()
-    test_streamlit_app_loads_and_runs_sample()
+    test_streamlit_app_loads_and_switches_language()
     print("ALL MEDIPLAIN TESTS PASSED!")
