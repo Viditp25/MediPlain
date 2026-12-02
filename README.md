@@ -1,6 +1,6 @@
 # MediPlain — Accessible, Hallucination-Safe Lab Report Simplifier
 
-Built for the **Code for Change** hackathon, **MediPlain** helps patients—including elderly, multilingual, and visually impaired users—understand medical lab reports without risking AI hallucinations.
+**MediPlain** helps patients—including elderly, multilingual, and visually impaired users—understand medical lab reports without risking AI hallucinations.
 
 ## Precision & Safety Architecture
 
