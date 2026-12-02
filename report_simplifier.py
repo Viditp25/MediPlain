@@ -247,6 +247,148 @@ _FALLBACK_TEST_INFO: dict[str, dict[str, str]] = {
     },
 }
 
+BIOMARKER_DISPLAY_NAMES: dict[str, dict[str, str]] = {
+    "Hemoglobin": {
+        "English": "Hemoglobin",
+        "Hindi": "हीमोग्लोबिन",
+        "Marathi": "हिमोग्लोबिन",
+        "Telugu": "హిమోగ్లోబిన్",
+        "Tamil": "ஹீமோகுளோபின்",
+        "Kannada": "ಹಿಮೋಗ್ಲೋಬಿನ್",
+        "Bengali": "হিমোগ্লোবিন",
+        "Gujarati": "હિમોગ્લોબિન",
+    },
+    "WBC Count": {
+        "English": "WBC Count",
+        "Hindi": "श्वेत रक्त कोशिका (WBC) गणना",
+        "Marathi": "पांढऱ्या रक्तपेशी (WBC) संख्या",
+        "Telugu": "తెల్ల రక్త కణాల (WBC) సంఖ్య",
+        "Tamil": "வெள்ளை இரத்த அணு (WBC) எண்ணிக்கை",
+        "Kannada": "ಬಿಳಿ ರಕ್ತ ಕಣಗಳ (WBC) ಸಂಖ್ಯೆ",
+        "Bengali": "শ্বেত রক্তকণিকা (WBC) গণনা",
+        "Gujarati": "શ્વેત રક્તકણો (WBC) ની સંખ્યા",
+    },
+    "Platelet Count": {
+        "English": "Platelet Count",
+        "Hindi": "प्लेटलेट काउंट",
+        "Marathi": "प्लेटलेट संख्या",
+        "Telugu": "ప్లేట్‌లెట్ కౌంట్",
+        "Tamil": "தட்டணு (பிளேட்லெட்) எண்ணிக்கை",
+        "Kannada": "ಪ್ಲೇಟ್‌ಲೆಟ್ ಸಂಖ್ಯೆ",
+        "Bengali": "প্লেটলেট গণনা",
+        "Gujarati": "પ્લેટલેટ કાઉન્ટ",
+    },
+    "Fasting Blood Glucose": {
+        "English": "Fasting Blood Glucose",
+        "Hindi": "फास्टिंग ब्लड शुगर",
+        "Marathi": "उपाशीपोटी रक्तातील साखर",
+        "Telugu": "ఉపవాస రక్త చక్కెర",
+        "Tamil": "உணவுக்கு முன் இரத்த சர்க்கரை",
+        "Kannada": "ಉಪವಾಸದ ರಕ್ತದ ಸಕ್ಕರೆ",
+        "Bengali": "খালি পেটে রক্তের শর্করা",
+        "Gujarati": "ઉપવાસનું બ્લડ સુગર",
+    },
+    "HbA1c": {
+        "English": "HbA1c",
+        "Hindi": "HbA1c (औसत रक्त शर्करा)",
+        "Marathi": "HbA1c (सरासरी रक्तातील साखर)",
+        "Telugu": "HbA1c (సగటు రక్త చక్కెర)",
+        "Tamil": "HbA1c (சராசரி இரத்த சர்க்கரை)",
+        "Kannada": "HbA1c (ಸರಾಸರಿ ರಕ್ತದ ಸಕ್ಕರೆ)",
+        "Bengali": "HbA1c (গড় রক্তের শর্করা)",
+        "Gujarati": "HbA1c (સરેરાશ બ્લડ સુગર)",
+    },
+    "Serum Creatinine": {
+        "English": "Serum Creatinine",
+        "Hindi": "सीरम क्रिएटिनिन",
+        "Marathi": "सीरम क्रिएटिनिन",
+        "Telugu": "సీరం క్రియాటినిన్",
+        "Tamil": "சீரம் கிரியேட்டினின்",
+        "Kannada": "ಸೀರಮ್ ಕ್ರಿಯೇಟಿನಿನ್",
+        "Bengali": "সিরাম ক্রিয়েটিনিন",
+        "Gujarati": "સીરમ ક્રિએટિનિન",
+    },
+    "Total Cholesterol": {
+        "English": "Total Cholesterol",
+        "Hindi": "कुल कोलेस्ट्रॉल",
+        "Marathi": "एकूण कोलेस्टेरॉल",
+        "Telugu": "మొత్తం కొలెస్ట్రాల్",
+        "Tamil": "மொத்த கொலஸ்ட்ரால்",
+        "Kannada": "ಒಟ್ಟು ಕೊಲೆಸ್ಟ್ರಾಲ್",
+        "Bengali": "মোট কোলেস্টেরল",
+        "Gujarati": "કુલ કોલેસ્ટ્રોલ",
+    },
+    "LDL Cholesterol": {
+        "English": "LDL Cholesterol",
+        "Hindi": "एलडीएल (खराब) कोलेस्ट्रॉल",
+        "Marathi": "एलडीएल (वाईट) कोलेस्टेरॉल",
+        "Telugu": "ఎల్‌డీఎల్ (చెడు) కొలెస్ట్రాల్",
+        "Tamil": "எல்.டி.எல் (கெட்ட) கொலஸ்ட்ரால்",
+        "Kannada": "ಎಲ್‌ಡಿಎಲ್ (ಕೆಟ್ಟ) ಕೊಲೆಸ್ಟ್ರಾಲ್",
+        "Bengali": "এলডিএল (খারাপ) কোলেস্টেরল",
+        "Gujarati": "એલડીએલ (ખરાબ) કોલેસ્ટ્રોલ",
+    },
+    "HDL Cholesterol": {
+        "English": "HDL Cholesterol",
+        "Hindi": "एचडीएल (अच्छा) कोलेस्ट्रॉल",
+        "Marathi": "एचडीएल (चांगले) कोलेस्टेरॉल",
+        "Telugu": "హెచ్‌డీఎల్ (మంచి) కొలెస్ట్రాల్",
+        "Tamil": "எச்.டி.எல் (நல்ல) கொலஸ்ட்ரால்",
+        "Kannada": "ಎಚ್‌ಡಿಎಲ್ (ಒಳ್ಳೆಯ) ಕೊಲೆಸ್ಟ್ರಾಲ್",
+        "Bengali": "এইচডিএল (ভালো) কোলেস্টেরল",
+        "Gujarati": "એચડીએલ (સારું) કોલેસ્ટ્રોલ",
+    },
+    "Triglycerides": {
+        "English": "Triglycerides",
+        "Hindi": "ट्राइग्लिसराइड्स",
+        "Marathi": "ट्रायग्लिसराईड्स",
+        "Telugu": "ట్రైగ్లిజరైడ్స్",
+        "Tamil": "ட்ரைகிளிசரைடுகள்",
+        "Kannada": "ಟ್ರೈಗ್ಲಿಸರೈಡ್ಸ್",
+        "Bengali": "ট্রাইগ্লিসারাইডস",
+        "Gujarati": "ટ્રાઇગ્લિસરાઇડ્સ",
+    },
+    "TSH": {
+        "English": "TSH",
+        "Hindi": "टीएसएच (थायरॉयड हार्मोन)",
+        "Marathi": "टीएसएच (थायरॉईड संप्रेरक)",
+        "Telugu": "టీఎస్‌హెచ్ (థైరాయిడ్ హార్మోన్)",
+        "Tamil": "டி.எஸ்.எச் (தைராய்டு ஹார்மோன்)",
+        "Kannada": "ಟಿಎಸ್‌ಹೆಚ್ (ಥೈರಾಯ್ಡ್ ಹಾರ್ಮೋನ್)",
+        "Bengali": "টিএসএইচ (থাইরয়েড হরমোন)",
+        "Gujarati": "ટીએસએચ (થાઇરોઇડ હોર્મોન)",
+    },
+}
+
+_BIOMARKER_MATCHERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Fasting Blood Glucose", ("fasting blood glucose", "fasting glucose", "fasting blood sugar")),
+    ("HbA1c", ("hba1c", "glycated hemoglobin", "a1c")),
+    ("Hemoglobin", ("hemoglobin", "haemoglobin")),
+    ("WBC Count", ("wbc", "white blood cell", "total leukocyte", "tlc")),
+    ("Platelet Count", ("platelet",)),
+    ("Serum Creatinine", ("creatinine",)),
+    ("Total Cholesterol", ("total cholesterol",)),
+    ("LDL Cholesterol", ("ldl",)),
+    ("HDL Cholesterol", ("hdl",)),
+    ("Triglycerides", ("triglyceride",)),
+    ("TSH", ("tsh", "thyroid stimulating hormone", "thyroid-stimulating hormone")),
+)
+
+
+def get_localized_test_name(test_name: str, target_language: str) -> str:
+    """Return 'Localized Name (English Name)' for non-English languages when matched."""
+    canonical_lang = normalize_language(target_language)
+    if canonical_lang == "English":
+        return test_name
+
+    lower = test_name.lower()
+    for canonical_test, aliases in _BIOMARKER_MATCHERS:
+        if any(alias in lower for alias in aliases):
+            localized = BIOMARKER_DISPLAY_NAMES.get(canonical_test, {}).get(canonical_lang)
+            if localized:
+                return f"{localized} ({test_name})"
+    return test_name
+
 _LANGUAGE_LABELS: dict[str, dict[str, str]] = {
     "English": {
         "summary_heading": "Plain-Language Summary",
@@ -542,8 +684,9 @@ def parse_lab_results(text: str) -> list[dict[str, Any]]:
 def _lookup_offline_test_info(test_name: str, target_language: str) -> dict[str, str]:
     lower = test_name.lower()
     labels = _LANGUAGE_LABELS.get(target_language, _LANGUAGE_LABELS["English"])
+    lookup_name = "fasting glucose" if "fasting" in lower and "glucose" in lower else lower
     for key, info in _FALLBACK_TEST_INFO.items():
-        if key in lower:
+        if key in lookup_name:
             if target_language == "English":
                 return info
             return {
@@ -571,6 +714,7 @@ def _offline_simplify(parsed_labs: list[dict[str, Any]], target_language: str) -
         }
         for lab in parsed_labs:
             info = _lookup_offline_test_info(lab["test_name"], target_language)
+            display_name = get_localized_test_name(lab["test_name"], target_language)
             val_str = f"{lab['measured_value']:g}"
             unit_str = f" {lab['unit']}" if lab.get("unit") else ""
             range_str = (
@@ -580,7 +724,7 @@ def _offline_simplify(parsed_labs: list[dict[str, Any]], target_language: str) -
             )
             status_text = status_map.get(lab["status"], labels["check"])
             lines.append(
-                f"- **{lab['test_name']}** — **{val_str}{unit_str}**{range_str} — *{status_text}*\n"
+                f"- **{display_name}** — **{val_str}{unit_str}**{range_str} — *{status_text}*\n"
                 f"  {info['plain']}"
             )
 
@@ -612,10 +756,11 @@ def _call_gemini(
 
     lab_lines = []
     for lab in parsed_labs:
+        display_name = get_localized_test_name(lab["test_name"], target_language)
         unit = f" {lab['unit']}" if lab.get("unit") else ""
         printed_range = lab.get("printed_range") or "Not specified"
         lab_lines.append(
-            f"- {lab['test_name']}: {lab['measured_value']:g}{unit} | "
+            f"- {display_name}: {lab['measured_value']:g}{unit} | "
             f"Printed Range: {printed_range} | Deterministic Status: {lab['status']}"
         )
 

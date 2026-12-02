@@ -9,9 +9,11 @@ from unittest.mock import patch
 from app import UI_TRANSLATIONS
 from generate_samples import generate_all_samples
 from report_simplifier import (
+    BIOMARKER_DISPLAY_NAMES,
     LANGUAGE_OPTIONS,
     SUPPORTED_LANGUAGES,
     extract_pdf_text,
+    get_localized_test_name,
     normalize_language,
     parse_lab_results,
     simplify_report,
@@ -130,7 +132,46 @@ def test_offline_simplify_all_8_languages() -> None:
             assert mode == "offline_fallback"
             assert "10.6" in summary
             assert "Hemoglobin" in summary
+            if display_lang != "English":
+                expected_hb = get_localized_test_name("Hemoglobin", display_lang)
+                expected_cr = get_localized_test_name("Creatinine", display_lang)
+                assert f"**{expected_hb}**" in summary
+                assert f"**{expected_cr}**" in summary
             assert "1." in summary and "4." in summary
+
+
+def test_biomarker_display_names_and_localization() -> None:
+    expected_biomarkers = [
+        "Hemoglobin",
+        "WBC Count",
+        "Platelet Count",
+        "Fasting Blood Glucose",
+        "HbA1c",
+        "Serum Creatinine",
+        "Total Cholesterol",
+        "LDL Cholesterol",
+        "HDL Cholesterol",
+        "Triglycerides",
+        "TSH",
+    ]
+    assert list(BIOMARKER_DISPLAY_NAMES.keys()) == expected_biomarkers
+    for biomarker, translations in BIOMARKER_DISPLAY_NAMES.items():
+        assert set(translations.keys()) == set(EXPECTED_LANGUAGES)
+        for lang, label in translations.items():
+            assert label.strip(), f"Empty translation for {biomarker} in {lang}"
+
+        assert get_localized_test_name(biomarker, "English") == biomarker
+        for lang in EXPECTED_LANGUAGES:
+            if lang == "English":
+                continue
+            localized = get_localized_test_name(biomarker, lang)
+            assert localized == f"{translations[lang]} ({biomarker})"
+
+    # Report alias variants resolve cleanly while preserving the English name in parentheses
+    assert get_localized_test_name("Platelets", "Hindi") == f"{BIOMARKER_DISPLAY_NAMES['Platelet Count']['Hindi']} (Platelets)"
+    assert get_localized_test_name("Fasting Glucose", "Tamil") == f"{BIOMARKER_DISPLAY_NAMES['Fasting Blood Glucose']['Tamil']} (Fasting Glucose)"
+    assert get_localized_test_name("Creatinine", "Gujarati") == f"{BIOMARKER_DISPLAY_NAMES['Serum Creatinine']['Gujarati']} (Creatinine)"
+    assert get_localized_test_name("Custom Unknown Marker", "Hindi") == "Custom Unknown Marker"
 
 
 def test_synthesize_audio_handles_empty_and_offline() -> None:
@@ -160,6 +201,13 @@ def test_streamlit_app_loads_and_switches_language() -> None:
     assert not at.exception
     assert len(at.dataframe) == 1
 
+    df = at.dataframe[0].value
+    test_col = UI_TRANSLATIONS["Hindi"]["col_test"]
+    source_col = UI_TRANSLATIONS["Hindi"]["col_source"]
+    assert df.loc[0, test_col] == f"{BIOMARKER_DISPLAY_NAMES['Hemoglobin']['Hindi']} (Hemoglobin)"
+    assert df.loc[0, source_col].startswith("Hemoglobin ")
+    assert BIOMARKER_DISPLAY_NAMES["Hemoglobin"]["Hindi"] not in df.loc[0, source_col]
+
 
 if __name__ == "__main__":
     test_supported_languages_and_ui_translations()
@@ -167,6 +215,7 @@ if __name__ == "__main__":
     test_parse_cbc_lipid_sample()
     test_parse_diabetes_thyroid_sample()
     test_offline_simplify_all_8_languages()
+    test_biomarker_display_names_and_localization()
     test_synthesize_audio_handles_empty_and_offline()
     test_streamlit_app_loads_and_switches_language()
     print("ALL MEDIPLAIN TESTS PASSED!")

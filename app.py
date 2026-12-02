@@ -11,6 +11,7 @@ import streamlit as st
 from report_simplifier import (
     LANGUAGE_OPTIONS,
     extract_pdf_text,
+    get_localized_test_name,
     normalize_language,
     parse_lab_results,
     simplify_report,
@@ -491,14 +492,15 @@ st.markdown(f"### {ui['table_heading']}")
 if parsed_labs:
     pills_html = "".join(
         f'<span class="mp-pill {status_css.get(item["status"], "mp-pill-check")}">'
-        f'{html.escape(item["test_name"])}: {html.escape(status_labels.get(item["status"], ui["status_check"]))}</span>'
+        f'{html.escape(get_localized_test_name(item["test_name"], target_language))}: '
+        f'{html.escape(status_labels.get(item["status"], ui["status_check"]))}</span>'
         for item in parsed_labs
     )
     st.markdown(f'<div class="mp-pill-row">{pills_html}</div>', unsafe_allow_html=True)
 
     table_rows = [
         {
-            ui["col_test"]: item["test_name"],
+            ui["col_test"]: get_localized_test_name(item["test_name"], target_language),
             ui["col_value"]: f"{item['measured_value']:g} {item['unit']}".strip(),
             ui["col_range"]: item.get("printed_range") or ui["not_specified"],
             ui["col_status"]: status_badges.get(item["status"], ui["status_check"]),
